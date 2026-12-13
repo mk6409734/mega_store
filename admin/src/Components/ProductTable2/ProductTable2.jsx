@@ -135,7 +135,7 @@ function EnhancedTableToolbar({ numSelected, onDeleteSelected }) {
           bgcolor: (theme) =>
             alpha(
               theme.palette.primary.main,
-              theme.palette.action.activatedOpacity,
+              theme.palette.action.activatedOpacity
             ),
         },
       ]}
@@ -192,8 +192,14 @@ function ConfirmDeleteDialog({ open, onConfirm, onCancel, count }) {
 // ─── Main Component ──────────────────────────────────────────────────────────
 
 export default function ProductTable2() {
-  const { products, loading, GetAllProducts, DeleteProduct, DeleteMultipleProducts, GetCategory } =
-    adminStore();
+  const {
+    products,
+    loading,
+    GetAllProducts,
+    DeleteProduct,
+    DeleteMultipleProducts,
+    GetCategory,
+  } = adminStore();
 
   const [order, setOrder] = React.useState("asc");
   const [orderBy, setOrderBy] = React.useState("name");
@@ -203,7 +209,43 @@ export default function ProductTable2() {
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
   const [search, setSearch] = React.useState("");
   const [categoryFilter, setCategoryFilter] = React.useState(""); // catName string
+  const [subCategoryFilter, setSubCategoryFilter] = React.useState(""); // SubcatName string
+  const [thirdCategoryFilter, setThirdCategoryFilter] = React.useState(""); // ThirdcatName string
   const [rootCategories, setRootCategories] = React.useState([]);
+
+  // Derived subcategories & third-level categories based on selection
+  const selectedCategoryObj = React.useMemo(() => {
+    if (!categoryFilter) return null;
+    return rootCategories.find((cat) => cat.name === categoryFilter) || null;
+  }, [rootCategories, categoryFilter]);
+
+  const subCategories = React.useMemo(() => {
+    return selectedCategoryObj?.children || [];
+  }, [selectedCategoryObj]);
+
+  const selectedSubCategoryObj = React.useMemo(() => {
+    if (!subCategoryFilter) return null;
+    return subCategories.find((sub) => sub.name === subCategoryFilter) || null;
+  }, [subCategories, subCategoryFilter]);
+
+  const thirdCategories = React.useMemo(() => {
+    return selectedSubCategoryObj?.children || [];
+  }, [selectedSubCategoryObj]);
+
+  const handleCategoryChange = (val) => {
+    setCategoryFilter(val);
+    setSubCategoryFilter("");
+    setThirdCategoryFilter("");
+  };
+
+  const handleSubCategoryChange = (val) => {
+    setSubCategoryFilter(val);
+    setThirdCategoryFilter("");
+  };
+
+  const handleThirdCategoryChange = (val) => {
+    setThirdCategoryFilter(val);
+  };
 
   // Confirm dialog state
   const [confirmOpen, setConfirmOpen] = React.useState(false);
@@ -224,17 +266,22 @@ export default function ProductTable2() {
   const filteredRows = React.useMemo(() => {
     let rows = products;
 
-    // 1. Category filter (matches any level)
+    // 1. Category filter
     if (categoryFilter) {
-      rows = rows.filter(
-        (p) =>
-          p.catName === categoryFilter ||
-          p.SubcatName === categoryFilter ||
-          p.ThirdcatName === categoryFilter,
-      );
+      rows = rows.filter((p) => p.catName === categoryFilter);
     }
 
-    // 2. Text search
+    // 2. Sub Category filter
+    if (subCategoryFilter) {
+      rows = rows.filter((p) => p.SubcatName === subCategoryFilter);
+    }
+
+    // 3. Third Category filter
+    if (thirdCategoryFilter) {
+      rows = rows.filter((p) => p.ThirdcatName === thirdCategoryFilter);
+    }
+
+    // 4. Text search
     const q = search.toLowerCase();
     if (q) {
       rows = rows.filter(
@@ -242,12 +289,19 @@ export default function ProductTable2() {
           p.name?.toLowerCase().includes(q) ||
           p.brand?.toLowerCase().includes(q) ||
           p.catName?.toLowerCase().includes(q) ||
-          p.SubcatName?.toLowerCase().includes(q),
+          p.SubcatName?.toLowerCase().includes(q) ||
+          p.ThirdcatName?.toLowerCase().includes(q)
       );
     }
 
     return rows;
-  }, [products, search, categoryFilter]);
+  }, [
+    products,
+    search,
+    categoryFilter,
+    subCategoryFilter,
+    thirdCategoryFilter,
+  ]);
 
   // ── Sorting + Pagination ───────────────────────────────────────────────────
   const visibleRows = React.useMemo(
@@ -255,7 +309,7 @@ export default function ProductTable2() {
       [...filteredRows]
         .sort(getComparator(order, orderBy))
         .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage),
-    [filteredRows, order, orderBy, page, rowsPerPage],
+    [filteredRows, order, orderBy, page, rowsPerPage]
   );
 
   const emptyRows =
@@ -294,7 +348,7 @@ export default function ProductTable2() {
   // Reset page when filters change
   React.useEffect(() => {
     setPage(0);
-  }, [search, categoryFilter]);
+  }, [search, categoryFilter, subCategoryFilter, thirdCategoryFilter]);
 
   // ── Delete logic ──────────────────────────────────────────────────────────
   const openConfirmDelete = (ids) => {
@@ -327,16 +381,58 @@ export default function ProductTable2() {
         />
 
         {/* Filter / Search bar */}
-        <div className="flex justify-between items-center px-4 py-2">
-          <div>
-            <h1 className="pl-0 font-medium text-gray-600 text-sm mb-0.5">
-              Filter by Category
-            </h1>
-            <FilterList
-              categories={rootCategories}
-              value={categoryFilter}
-              onChange={(val) => setCategoryFilter(val)}
-            />
+        <div className="flex flex-wrap justify-between items-center px-4 py-2 gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <div>
+              <h1 className="pl-1 font-medium text-gray-600 text-sm mb-0.5">
+                Filter by Category
+              </h1>
+              <FilterList
+                categories={rootCategories}
+                value={categoryFilter}
+                onChange={handleCategoryChange}
+                placeholder="All Categories"
+                label="Category"
+              />
+            </div>
+            <div>
+              <h1 className="pl-1 font-medium text-gray-600 text-sm mb-0.5">
+                Filter by Sub Category
+              </h1>
+              <FilterList
+                categories={subCategories}
+                value={subCategoryFilter}
+                onChange={handleSubCategoryChange}
+                placeholder={
+                  !categoryFilter
+                    ? "Select category first"
+                    : subCategories.length === 0
+                    ? "No sub-categories"
+                    : "All Sub Categories"
+                }
+                label="Sub Category"
+                disabled={!categoryFilter || subCategories.length === 0}
+              />
+            </div>
+            <div>
+              <h1 className="pl-1 font-medium text-gray-600 text-sm mb-0.5">
+                Filter by Third Category
+              </h1>
+              <FilterList
+                categories={thirdCategories}
+                value={thirdCategoryFilter}
+                onChange={handleThirdCategoryChange}
+                placeholder={
+                  !subCategoryFilter
+                    ? "Select sub-category first"
+                    : thirdCategories.length === 0
+                    ? "No third categories"
+                    : "All Third Categories"
+                }
+                label="Third Category"
+                disabled={!subCategoryFilter || thirdCategories.length === 0}
+              />
+            </div>
           </div>
           <div className="pr-2 w-64">
             <SearchBox
@@ -503,7 +599,7 @@ export default function ProductTable2() {
                                 to={`/product/edit/${row._id}`}
                                 className="w-[34px]! h-[34px]! min-w-[34px]! rounded-full! bg-green-50! text-green-600! hover:bg-green-100!"
                               >
-                                <MdOutlineModeEdit  />
+                                <MdOutlineModeEdit />
                               </Button>
                             </Tooltip>
                             <Tooltip title="View" placement="top">
@@ -512,7 +608,7 @@ export default function ProductTable2() {
                                 to={`/product/${row._id}`}
                                 className="w-[34px]! h-[34px]! min-w-[34px]! rounded-full! bg-blue-50! text-blue-600! hover:bg-blue-100!"
                               >
-                                <FaRegEye  />
+                                <FaRegEye />
                               </Button>
                             </Tooltip>
                             <Tooltip title="Delete" placement="top">
@@ -520,7 +616,7 @@ export default function ProductTable2() {
                                 className="w-[34px]! h-[34px]! min-w-[34px]! rounded-full! bg-red-50! text-red-600! hover:bg-red-100!"
                                 onClick={() => openConfirmDelete([row._id])}
                               >
-                                <LuTrash2  />
+                                <LuTrash2 />
                               </Button>
                             </Tooltip>
                           </div>

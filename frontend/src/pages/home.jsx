@@ -60,7 +60,7 @@ export const Home = () => {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-2xl font-semibold">Popular Products</h2>
-              <p>Do not miss the current offers until the end of March. </p>
+              <p>Do not miss the current offers until the end of Month. </p>
             </div>
             <HorizontalScroll />
           </div>

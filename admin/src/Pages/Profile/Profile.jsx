@@ -40,6 +40,7 @@ export const Profile = () => {
 
   const fetchUserData = async () => {
     const res = await GetUser();
+    console.log("mohit",res)
     if (res?.success) {
       setUserData(res.data);
       setFormFields({

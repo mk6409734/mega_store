@@ -12,6 +12,7 @@ import { AddProduct } from "../AddProduct/AddProduct";
 export const MainContent = () => {
   const { handleClickOpen } = adminStore();
   const name = JSON.parse(localStorage.getItem('name'))
+  
 
   return (
     <main className="flex-1 py-4 px-5 dark:bg-zinc-700 bg-gray-100 h-full overflow-auto">

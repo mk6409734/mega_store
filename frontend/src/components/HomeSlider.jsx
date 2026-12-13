@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 // Import Swiper React components
 import { Swiper, SwiperSlide } from "swiper/react";
 import { HomeSliderApi } from "../Utils/api";
+import CircularProgress from '@mui/material/CircularProgress';
 
 // Import Swiper styles
 import "swiper/css";
@@ -16,26 +17,30 @@ export const HomeSlider = () => {
   const [slides, setSlides] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const fetchSlides = async () => {
+    try {
+      const res = await HomeSliderApi.getAll();
+      const allSlides = res.data.data || [];
+      const activeSlide = allSlides.find((s) => s.isActive);
+      setSlides(activeSlide ? [activeSlide] : []);
+    } catch (err) {
+      console.error("Failed to load home slider", err);
+    } finally {
+      setLoading(false);
+    }
+  };
   useEffect(() => {
-    const fetchSlides = async () => {
-      try {
-        const res = await HomeSliderApi.getAll();
-        const allSlides = res.data.data || [];
-        const activeSlide = allSlides.find((s) => s.isActive);
-        setSlides(activeSlide ? [activeSlide] : []);
-      } catch (err) {
-        console.error("Failed to load home slider", err);
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchSlides();
   }, []);
 
   
 
   if (loading) {
-    return <div className="homeSlider">Loading slider...</div>;
+    return (
+      <div className="h-80 w-full flex items-center justify-center">
+        <CircularProgress aria-label="Loading…" />
+      </div>
+    );
   }
 
   if (!slides.length) {

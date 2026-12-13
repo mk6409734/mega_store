@@ -14,18 +14,18 @@ api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("accesstoken");
     
-    // if (!token) {
-    //   const publicPaths = [
-    //     "/login",
-    //     "/signup",
-    //     "/forgot-password",
-    //     "/verify-account",
-    //     "/change-password"
-    //   ];
-    //   if (!publicPaths.includes(window.location.pathname)) {
-    //     window.location.href = "/login";
-    //   }
-    // }
+    if (!token) {
+      const publicPaths = [
+        "/login",
+        "/signup",
+        "/forgot-password",
+        "/verify-account",
+        "/change-password"
+      ];
+      if (!publicPaths.includes(window.location.pathname)) {
+        window.location.href = "/login";
+      }
+    }
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;

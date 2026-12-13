@@ -9,65 +9,52 @@ import Select from "@mui/material/Select";
  * FilterList — category filter dropdown for the product table.
  *
  * Props:
- *  - categories: Array<{ _id, name, children[] }>  — root categories from store
+ *  - categories: Array<{ _id, name, children[] }>  — categories list
  *  - value: string  — currently selected catName (empty = All)
  *  - onChange: (catName: string) => void  — called when selection changes
+ *  - label: string  — label text (default: "Category")
+ *  - placeholder: string  — placeholder / All option text (default: "All Categories")
+ *  - disabled: boolean  — whether the dropdown is disabled
  */
-export default function FilterList({ categories = [], value = "", onChange }) {
+export default function FilterList({
+  categories = [],
+  value = "",
+  onChange,
+  label = "Category",
+  placeholder = "All Categories",
+  disabled = false,
+}) {
   const handleChange = (event) => {
     if (onChange) onChange(event.target.value);
   };
 
+  const labelId = `filter-${label.toLowerCase().replace(/\s+/g, "-")}-label`;
+
   return (
     <Box sx={{ minWidth: 120, pl: 1 }}>
-      <FormControl sx={{ m: 1, minWidth: 220 }} size="small">
-        <InputLabel id="filter-category-label">All Categories</InputLabel>
+      <FormControl
+        sx={{ m: 1, minWidth: 200 }}
+        size="small"
+        disabled={disabled}
+      >
+        <InputLabel id={labelId}>{placeholder}</InputLabel>
         <Select
-          labelId="filter-category-label"
-          id="filter-category-select"
+          labelId={labelId}
+          id={`${labelId}-select`}
           value={value}
-          label="All Categories"
+          label={placeholder}
           onChange={handleChange}
         >
           {/* "All" resets the filter */}
           <MenuItem value="">
-            <em>All Categories</em>
+            <em>{placeholder}</em>
           </MenuItem>
 
-          {categories.length === 0 ? (
-            <MenuItem disabled value="">
-              Loading…
+          {categories.map((cat) => (
+            <MenuItem key={cat._id} value={cat.name}>
+              {cat.name}
             </MenuItem>
-          ) : (
-            categories.map((cat) => [
-              /* Level 1 — root category */
-              <MenuItem key={cat._id} value={cat.name}>
-                {cat.name}
-              </MenuItem>,
-
-              /* Level 2 — sub categories (indented) */
-              ...(cat.children || []).map((sub) => [
-                <MenuItem
-                  key={sub._id}
-                  value={sub.name}
-                  sx={{ pl: 4, fontSize: "0.85rem", color: "text.secondary" }}
-                >
-                  ↳ {sub.name}
-                </MenuItem>,
-
-                /* Level 3 — third-level categories (more indent) */
-                ...(sub.children || []).map((third) => (
-                  <MenuItem
-                    key={third._id}
-                    value={third.name}
-                    sx={{ pl: 6, fontSize: "0.8rem", color: "text.disabled" }}
-                  >
-                    ↳↳ {third.name}
-                  </MenuItem>
-                )),
-              ]),
-            ])
-          )}
+          ))}
         </Select>
       </FormControl>
     </Box>

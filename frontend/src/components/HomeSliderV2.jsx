@@ -17,14 +17,14 @@ import { ProductStore } from "../Store/Product";
 
 export const HomeSliderV2 = () => {
   const { GetProducts, product } = ProductStore();
+
+  console.log("mohit", product)
   
     useEffect(() => {
       GetProducts();
     }, []);
   
-    useEffect(() => {
-      console.log("mohit", product);
-    }, [product]);
+   
   return (
     <>
       <Swiper
@@ -42,7 +42,7 @@ export const HomeSliderV2 = () => {
         modules={[EffectFade, Navigation, Pagination, Autoplay]}
         className="HomeSliderV2  h-[500px] border border-gray-200 rounded-2xl shadow-xl"
       >
-        {product?.slice(0,3).map((p,i) => (
+        {product?.slice(0,4).map((p,i) => (
           <SwiperSlide key={i}>
             <div className="w-full rounded-md overflow-hidden relative ">
               <img
@@ -72,7 +72,7 @@ export const HomeSliderV2 = () => {
             </div>
           </SwiperSlide>
         ))}
-        <SwiperSlide>
+        {/* <SwiperSlide>
           <div className="w-full rounded-md overflow-hidden relative">
             <img src="./product.png" />{" "}
             <div className="info absolute top-0 -right-full opacity-0 transition-all duration-700 w-[50%] h-full z-50 p-8 flex flex-col items-center justify-center">
@@ -96,8 +96,8 @@ export const HomeSliderV2 = () => {
               </div>
             </div>
           </div>
-        </SwiperSlide>
-        <SwiperSlide>
+        </SwiperSlide> */}
+        {/* <SwiperSlide>
           <div className="w-full rounded-md overflow-hidden relative">
             <img className="bg-auto" src="./product1.png" />{" "}
             <div className="info absolute top-0 -right-full opacity-0 transition-all duration-700 w-[50%] h-full z-50 p-8 flex flex-col items-center justify-center pb-30 text-white">
@@ -121,7 +121,7 @@ export const HomeSliderV2 = () => {
               </div>
             </div>
           </div>
-        </SwiperSlide>
+        </SwiperSlide> */}
       </Swiper>
     </>
   );

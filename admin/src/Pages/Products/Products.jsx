@@ -15,14 +15,14 @@ export const Products = () => {
           </h1>
         </div>
         <div className="flex gap-4 items-center">
-          <Button className="!bg-green-500 !text-white !px-3 !py-2">
+          <Button className="bg-green-500! text-white! px-3! py-2!">
             Export
           </Button>
           <Button
             onClick={() =>
               handleClickOpen(AddProduct, { title: "Add Product" })
             }
-            className="!flex !gap-2 !items-center"
+            className="flex! gap-2! items-center!"
             variant="contained"
           >
             <GoPlus className="text-lg" />
